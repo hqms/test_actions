@@ -5,6 +5,12 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      target_job:
+        description: 'Which job to run'
+        required: true
+        default: 'deploy'
 
 jobs:
   build:
@@ -26,4 +32,13 @@ jobs:
       
       - name: Run action 
         run: |
-          uv run test-actions        
+          uv run test-actions
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    if : github.event.inputs.target_job == 'deploy'
+    steps:      
+      
+      - name: Run action 
+        run: |
+          echo "Deploying application..."
